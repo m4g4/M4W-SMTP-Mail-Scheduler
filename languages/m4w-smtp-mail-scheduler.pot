@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-16 17:58+0200\n"
+"POT-Creation-Date: 2026-11-30 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,7 @@ msgid "Recipient"
 msgstr ""
 
 #: admin/tabs/log_table.php:25 admin/tabs/test_settings.php:75
+#: admin/tabs/filters_settings.php:142
 msgid "Subject"
 msgstr ""
 
@@ -33,6 +34,7 @@ msgid "Profile"
 msgstr ""
 
 #: admin/tabs/log_table.php:27
+#: admin/tabs/filters_settings.php:147
 msgid "Status"
 msgstr ""
 
@@ -45,10 +47,12 @@ msgid "Last Attempt At"
 msgstr ""
 
 #: admin/tabs/log_table.php:30
+#: admin/tabs/filters_settings.php:146
 msgid "Priority"
 msgstr ""
 
 #: admin/tabs/log_table.php:31 admin/tabs/general_settings.php:199
+#: admin/tabs/filters_settings.php:148
 msgid "Actions"
 msgstr ""
 
@@ -64,20 +68,32 @@ msgstr ""
 msgid "Put to Front"
 msgstr ""
 
-#: admin/tabs/log_table.php:76 globals.php:62
+#: globals.php:97
 msgid "Queued"
 msgstr ""
 
-#: admin/tabs/log_table.php:77 globals.php:63
+#: globals.php:98
 msgid "Processing"
 msgstr ""
 
-#: admin/tabs/log_table.php:78 globals.php:64
+#: globals.php:99
 msgid "Sent"
 msgstr ""
 
-#: admin/tabs/log_table.php:79 globals.php:65
+#: globals.php:100
 msgid "Failed"
+msgstr ""
+
+#: globals.php:101
+msgid "Filtered"
+msgstr ""
+
+#: globals.php:102
+msgid "Paused"
+msgstr ""
+
+#: globals.php:103
+msgid "Cancelled"
 msgstr ""
 
 #: admin/tabs/log_table.php:85
@@ -215,6 +231,7 @@ msgid "From Email"
 msgstr ""
 
 #: admin/tabs/general_settings.php:198 admin/tabs/general_settings.php:210
+#: admin/tabs/filters_settings.php:125
 msgid "Active"
 msgstr ""
 
@@ -477,10 +494,6 @@ msgstr ""
 msgid "Higher priority rules are evaluated first."
 msgstr ""
 
-#: admin/tabs/filters_settings.php:125
-msgid "Active"
-msgstr ""
-
 #: admin/tabs/filters_settings.php:128
 msgid "Enable this rule"
 msgstr ""
@@ -493,24 +506,8 @@ msgstr ""
 msgid "Rule Name"
 msgstr ""
 
-#: admin/tabs/filters_settings.php:142
-msgid "Subject"
-msgstr ""
-
 #: admin/tabs/filters_settings.php:143
 msgid "Body"
-msgstr ""
-
-#: admin/tabs/filters_settings.php:146
-msgid "Priority"
-msgstr ""
-
-#: admin/tabs/filters_settings.php:147
-msgid "Status"
-msgstr ""
-
-#: admin/tabs/filters_settings.php:148
-msgid "Actions"
 msgstr ""
 
 #: admin/tabs/filters_settings.php:158

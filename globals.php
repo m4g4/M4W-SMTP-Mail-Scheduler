@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 final class Constants {
 
     // Do not forget to change the header in m4w-smtp-mail-scheduler as well when changing the plugin version.
-    public const PLUGIN_VERSION     = '2.0.0';
+    public const PLUGIN_VERSION     = '2.1.0';
     public const VERSION     = '1.2';
 
     /** Queue table */
@@ -68,15 +68,39 @@ final class Constants {
     public const SCHEDULER_LOCK       = 'ssmptms_scheduler_lock';
     public const SCHEDULER_LOCK_TTL   = 300;
 
-    public const ALL_STATUSES = ['queued', 'processing', 'sent', 'failed', 'filtered'];
+    public const STATUS_QUEUED    = 'queued';
+    public const STATUS_PROCESSING = 'processing';
+    public const STATUS_SENT      = 'sent';
+    public const STATUS_FAILED    = 'failed';
+    public const STATUS_FILTERED  = 'filtered';
+    public const STATUS_PAUSED    = 'paused';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const ALL_STATUSES = [
+        self::STATUS_QUEUED,
+        self::STATUS_PROCESSING,
+        self::STATUS_SENT,
+        self::STATUS_FAILED,
+        self::STATUS_FILTERED,
+        self::STATUS_PAUSED,
+        self::STATUS_CANCELLED,
+    ];
+
+    public const GROUP_HEADER = 'X-M4WML-Group-ID';
+
+    public static function group_header(int $group_id): string {
+        return sprintf('%s: id:%d:', self::GROUP_HEADER, absint($group_id));
+    }
 
     public static function get_status_text(string $status): string {
         switch ($status) {
-            case 'queued': return __('Queued', self::DOMAIN);
-            case 'processing': return __('Processing', self::DOMAIN);
-            case 'sent': return __('Sent', self::DOMAIN);
-            case 'failed': return __('Failed', self::DOMAIN);
-            case 'filtered': return __('Filtered', self::DOMAIN);
+            case self::STATUS_QUEUED: return __('Queued', self::DOMAIN);
+            case self::STATUS_PROCESSING: return __('Processing', self::DOMAIN);
+            case self::STATUS_SENT: return __('Sent', self::DOMAIN);
+            case self::STATUS_FAILED: return __('Failed', self::DOMAIN);
+            case self::STATUS_FILTERED: return __('Filtered', self::DOMAIN);
+            case self::STATUS_PAUSED: return __('Paused', self::DOMAIN);
+            case self::STATUS_CANCELLED: return __('Cancelled', self::DOMAIN);
             default: return '';
         }
     }

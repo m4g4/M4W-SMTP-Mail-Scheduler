@@ -2,7 +2,7 @@
 /**
  * Plugin Name: M4W SMTP Mail Scheduler
  * Description: Intercepts WordPress emails, queues them, and sends via SMTP with retry logic and logging.
- * Version:     2.0.0
+ * Version:     2.1.0
  * Author:      m4g4
  * License:     GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -33,6 +33,7 @@ require_once __DIR__ . '/globals.php';
 require_once __DIR__ . '/db/index.php';
 require_once __DIR__ . '/install.php';
 require_once __DIR__ . '/includes/index.php';
+require_once __DIR__ . '/api.php';
 require_once __DIR__ . '/admin/index.php';
 
 if (!function_exists('ssmptms_get_email_stats_by_subject')) {
@@ -66,7 +67,7 @@ if (!function_exists('ssmptms_get_email_stats_by_subject')) {
 
             if ('sent' === $status || 'failed' === $status) {
                 $counts[$status] = $total;
-            } elseif ('queued' === $status || 'processing' === $status) {
+            } elseif ('queued' === $status || 'processing' === $status || 'paused' === $status) {
                 $counts['queued'] += $total;
             }
         }

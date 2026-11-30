@@ -26,6 +26,7 @@ if (!class_exists(__NAMESPACE__ . '\\Email_Queue', false)) {
                 // FIX
                 self::$instance->db_update_fix_created_at();
                 self::$instance->db_update_add_filtered_status();
+                self::$instance->db_update_add_paused_cancelled_status();
                 self::$instance->db_update_clean_sent_content();
 		    }
 
@@ -47,7 +48,7 @@ if (!class_exists(__NAMESPACE__ . '\\Email_Queue', false)) {
                 scheduled_at DATETIME NOT NULL,
                 profile_settings LONGTEXT DEFAULT NULL,
                 priority INT DEFAULT 0,
-                status ENUM('queued', 'processing', 'sent', 'failed', 'filtered') DEFAULT 'queued',
+                status ENUM('queued', 'processing', 'sent', 'failed', 'filtered', 'paused', 'cancelled') DEFAULT 'queued',
                 retries INT UNSIGNED DEFAULT 0,
                 last_attempt_at DATETIME DEFAULT NULL,
                 error_message TEXT DEFAULT NULL,
@@ -236,6 +237,136 @@ if (!class_exists(__NAMESPACE__ . '\\Email_Queue', false)) {
             }
 
             return $emails[0];
+        }
+
+        public function get_group_stats(int $group_id, string $subject = ''): array {
+            global $wpdb;
+
+            $counts = array(
+                Constants::STATUS_QUEUED    => 0,
+                Constants::STATUS_FAILED    => 0,
+                Constants::STATUS_SENT      => 0,
+                Constants::STATUS_PAUSED    => 0,
+                Constants::STATUS_CANCELLED => 0,
+            );
+
+            $params = array();
+            $where  = $this->group_where($group_id, $params);
+            $rows   = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT status, COUNT(*) AS total FROM {$this->table_name} WHERE {$where} GROUP BY status",
+                    $params
+                ),
+                ARRAY_A
+            );
+
+            foreach ((array) $rows as $row) {
+                $status = (string) $row['status'];
+                $total  = (int) $row['total'];
+
+                if ($status === Constants::STATUS_QUEUED || $status === Constants::STATUS_PROCESSING) {
+                    $counts[Constants::STATUS_QUEUED] += $total;
+                } elseif (isset($counts[$status])) {
+                    $counts[$status] += $total;
+                }
+            }
+
+            if ('' !== $subject) {
+                $sent_without_header = $wpdb->get_var(
+                    $wpdb->prepare(
+                        "SELECT COUNT(*) FROM {$this->table_name}
+                         WHERE status = %s
+                           AND testing = %d
+                           AND subject = %s
+                           AND (headers IS NULL OR headers = '')",
+                        Constants::STATUS_SENT,
+                        0,
+                        $subject
+                    )
+                );
+
+                $counts[Constants::STATUS_SENT] += (int) $sent_without_header;
+            }
+
+            return $counts;
+        }
+
+        public function has_group_rows(int $group_id, array $statuses): bool {
+            global $wpdb;
+
+            if (empty($statuses)) {
+                return false;
+            }
+
+            $params       = array();
+            $where        = $this->group_where($group_id, $params);
+            $placeholders = implode(', ', array_fill(0, count($statuses), '%s'));
+            $count        = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$this->table_name} WHERE {$where} AND status IN ({$placeholders})",
+                    array_merge($params, $statuses)
+                )
+            );
+
+            return (int) $count > 0;
+        }
+
+        public function set_group_status(int $group_id, array $from, string $to, bool $reset_retries = false): int {
+            global $wpdb;
+
+            if (empty($from)) {
+                return 0;
+            }
+
+            $sets         = array('status = %s');
+            $params       = array($to);
+            $placeholders = implode(', ', array_fill(0, count($from), '%s'));
+
+            if ($reset_retries) {
+                $sets[]   = 'retries = 0';
+                $sets[]   = 'error_message = NULL';
+            }
+
+            $where        = $this->group_where($group_id, $params);
+            $set_sql      = implode(', ', $sets);
+            $result       = $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE {$this->table_name} SET {$set_sql} WHERE {$where} AND status IN ({$placeholders})",
+                    array_merge($params, $from)
+                )
+            );
+
+            return $result === false ? 0 : (int) $result;
+        }
+
+        public function delete_group_pending(int $group_id, array $statuses): int {
+            global $wpdb;
+
+            if (empty($statuses)) {
+                return 0;
+            }
+
+            $params       = array();
+            $where        = $this->group_where($group_id, $params);
+            $placeholders = implode(', ', array_fill(0, count($statuses), '%s'));
+            $result       = $wpdb->query(
+                $wpdb->prepare(
+                    "DELETE FROM {$this->table_name} WHERE {$where} AND status IN ({$placeholders})",
+                    array_merge($params, $statuses)
+                )
+            );
+
+            return $result === false ? 0 : (int) $result;
+        }
+
+        private function group_where(int $group_id, array &$params): string {
+            global $wpdb;
+
+            $needle   = '%' . $wpdb->esc_like(Constants::group_header($group_id)) . '%';
+            $params[] = $needle;
+            $params[] = 0;
+
+            return 'headers LIKE %s AND testing = %d';
         }
 
         public function get_day_emails_grouped_by_hour($date) {
@@ -463,6 +594,34 @@ if (!class_exists(__NAMESPACE__ . '\\Email_Queue', false)) {
             $updated = $wpdb->query("ALTER TABLE {$this->table_name} MODIFY status ENUM('queued', 'processing', 'sent', 'failed', 'filtered') DEFAULT 'queued'");
             if ($updated !== false) {
                 update_option('ssmptms_status_filtered_added', 'yes');
+            }
+        }
+
+        private function db_update_add_paused_cancelled_status() {
+            global $wpdb;
+
+            if (get_option('ssmptms_status_paused_cancelled_added') === 'yes') {
+                return;
+            }
+
+            if (!$this->table_exists()) {
+                return;
+            }
+
+            $column = $wpdb->get_row($wpdb->prepare("SHOW COLUMNS FROM {$this->table_name} LIKE %s", 'status'));
+            if (!$column || empty($column->Type)) {
+                return;
+            }
+
+            if (strpos($column->Type, Constants::STATUS_PAUSED) !== false && strpos($column->Type, Constants::STATUS_CANCELLED) !== false) {
+                update_option('ssmptms_status_paused_cancelled_added', 'yes');
+                return;
+            }
+
+            $statuses = implode("', '", Constants::ALL_STATUSES);
+            $updated  = $wpdb->query("ALTER TABLE {$this->table_name} MODIFY status ENUM('{$statuses}') DEFAULT 'queued'");
+            if ($updated !== false) {
+                update_option('ssmptms_status_paused_cancelled_added', 'yes');
             }
         }
 

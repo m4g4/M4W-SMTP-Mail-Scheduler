@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: WP SMTP Mail Scheduler\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-10-07 15:52+0200\n"
-"PO-Revision-Date: 2026-04-01 13:29+0200\n"
+"PO-Revision-Date: 2026-11-30 00:00+0000\n"
 "Last-Translator: m4g4\n"
 "Language-Team: \n"
 "Language: sk\n"
@@ -241,21 +241,33 @@ msgstr "Odoslané o"
 msgid "Priority"
 msgstr "Priorita"
 
-#: admin/log_table.php:67 admin/log_table.php:143
+#: globals.php:97
 msgid "Queued"
 msgstr "Zaradený do fronty"
 
-#: admin/log_table.php:68 admin/log_table.php:144
+#: globals.php:98
 msgid "Processing"
 msgstr "Práve sa odosiela"
 
-#: admin/log_table.php:69 admin/log_table.php:145
+#: globals.php:99
 msgid "Sent"
 msgstr "Odoslaný"
 
-#: admin/log_table.php:70 admin/log_table.php:146
+#: globals.php:100
 msgid "Failed"
 msgstr "Zlyhal"
+
+#: globals.php:101
+msgid "Filtered"
+msgstr "Filtrovaný"
+
+#: globals.php:102
+msgid "Paused"
+msgstr "Pozastavený"
+
+#: globals.php:103
+msgid "Cancelled"
+msgstr "Zrušený"
 
 #: admin/log_table.php:75
 msgid "All Statuses"

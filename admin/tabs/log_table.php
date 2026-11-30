@@ -91,13 +91,10 @@ class Log_Table extends \WP_List_Table {
         $profile_filter = $this->get_request_value('profile_filter');
         $search_query   = $this->get_request_value('s');
 
-        $statuses = [
-            'queued'     => __('Queued', Constants::DOMAIN),
-            'processing' => __('Processing', Constants::DOMAIN),
-            'sent'       => __('Sent', Constants::DOMAIN),
-            'failed'     => __('Failed', Constants::DOMAIN),
-            'filtered'   => __('Filtered', Constants::DOMAIN),
-        ];
+        $statuses = [];
+        foreach (Constants::ALL_STATUSES as $status) {
+            $statuses[$status] = Constants::get_status_text($status);
+        }
 
         echo '<div class="alignleft actions">';
 
@@ -190,6 +187,8 @@ class Log_Table extends \WP_List_Table {
                     'sent'       => 'green',
                     'failed'     => 'red',
                     'filtered'   => 'gray',
+                    'paused'     => 'orange',
+                    'cancelled'  => 'gray',
                 ];
                 $color = $status_colors[$item->status] ?? 'gray';
                 return '<span style="color:' . esc_attr($color) . '">' . esc_html($status) . '</span>';

@@ -5,10 +5,11 @@
 ## Features
 
 - **Email Queuing**: Replaces `wp_mail` to queue emails for scheduled sending.
+- **Queue Statuses**: Queued, processing, sent, failed, filtered, paused, and cancelled states.
 - **SMTP Profiles**: Configure multiple SMTP profiles with settings like host, port, and authentication.
 - **Profile Snapshots**: Stores a snapshot of SMTP settings for each email to prevent issues from profile changes or deletions.
 - **Priority and Scheduling**: Assign priorities to emails and schedule them for specific times.
-- **Admin Log Interface**: View queued, sent, and failed emails with details like recipient, subject, profile, and status.
+- **Admin Log Interface**: View queued, sent, failed, paused, and cancelled emails with details like recipient, subject, profile, and status.
 - **Retry Mechanism**: Automatically retries failed emails up to a configurable limit.
 - **Clean Logging**: Limits the number of stored email logs to prevent database bloat.
 - **Scheduler Toggle**: Enable or disable the email scheduler. When disabled, emails are sent immediately.
@@ -42,12 +43,30 @@
      ```
 
 2. **View Email Logs**:
-   - Go to the plugin’s log page in the WordPress admin to view queued, processing, sent, or failed emails.
+   - Go to the plugin’s log page in the WordPress admin to view queued, processing, sent, failed, paused, filtered, or cancelled emails.
    - Use actions to retry failed emails, remove emails, or prioritize queued emails.
 
 3. **Manage SMTP Profiles**:
    - Add, edit, or delete SMTP profiles in the plugin settings.
    - Each queued email stores a snapshot of the profile settings to ensure consistent sending even if profiles change.
+
+## Public API
+
+Version `2.1.0` exposes these global helpers for integrations:
+
+```php
+ssmptms_queue_api_version(): string;
+ssmptms_get_group_queue_stats( $group_id, $subject = '' ): array;
+ssmptms_has_group_queue_rows( $group_id, $statuses = [] ): bool;
+ssmptms_pause_group_queue( $group_id ): int;
+ssmptms_resume_group_queue( $group_id ): int;
+ssmptms_cancel_group_queue( $group_id ): int;
+ssmptms_delete_group_queue( $group_id ): int;
+```
+
+Group rows are matched using the `X-M4WML-Group-ID: id:<group_id>:` header. Sent rows with cleared headers are matched by subject for reporting only. Pause, resume, cancel, and delete actions always use the group header.
+
+`paused` is resumable. `cancelled` is terminal. Sending only processes `queued` and retryable `failed` rows.
 
 ## Requirements
 

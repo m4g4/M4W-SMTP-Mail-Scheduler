@@ -58,6 +58,8 @@ if (!class_exists(__NAMESPACE__ . '\\Donut_Chart', false)) {
                 'queued'     => '#f97316',
                 'processing' => '#3b82f6',
                 'filtered'   => '#64748b',
+                'paused'     => '#f59e0b',
+                'cancelled'  => '#6b7280',
             ];
 
             $data = [

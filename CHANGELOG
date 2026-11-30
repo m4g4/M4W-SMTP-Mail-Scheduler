@@ -1,3 +1,10 @@
+## [2.1.0] - 2026-11-30
+
+- Added native `paused` and `cancelled` queue statuses with database migration and admin log filtering.
+- Added a versioned PHP API for integrations: group queue stats, has rows, pause, resume, cancel, and delete pending emails by `X-M4WML-Group-ID` header.
+- Queue scheduler state is refreshed automatically after group queue operations.
+- M4W Mailizee can now use the API instead of reading the queue table directly.
+
 ## [2.0.0] - 2026-11-22
 
 - Fixed scheduler cron timing: renamed the cron recurrence to a plugin-specific schedule, migrate existing events, pull overdue/future events back to the next minute, and avoid losing newly queued emails when the scheduler unschedules itself.
