@@ -656,3 +656,99 @@ msgstr ""
 #: admin/js/filters_page.js:147
 msgid "Deleting..."
 msgstr ""
+
+#: admin/settings.php
+msgid "Cron"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "A typical server command is:"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Add this line to wp-config.php:"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Best for sites with regular traffic."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Choose one approach. Both options use the same scheduler, and the DISABLE_WP_CRON setting decides which one is active."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Create a cron job that runs every minute and calls:"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Disable WordPress page-visit cron and let the hosting provider or server run it on a fixed schedule. This is the recommended option."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "How cron should run"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "If DISABLE_WP_CRON is enabled but no system cron job is configured, queued emails will not be sent. Only disable WordPress cron after the external job is running."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Important"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Leave DISABLE_WP_CRON unset or set it to false. WordPress will trigger scheduled tasks when visitors load pages."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Low traffic can delay or prevent precise cron ticks."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "No hosting provider setup is required."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Option 1: WordPress cron"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Option 2: System cron"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Queue processing"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "Recommended"
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "These settings control how emails are queued and how fast the cron sends them. They are separate from the WordPress cron mode shown below."
+msgstr ""
+
+#: admin/tabs/cron_settings.php
+msgid "WP-CLI alternative for the cron job:"
+msgstr ""
+
+#: admin/tabs/general_settings.php
+msgid "Clean sent email content"
+msgstr ""
+
+#: admin/tabs/general_settings.php
+msgid "When enabled, the message and headers of sent emails will be cleared from the database to save space."
+msgstr ""
+
+#: admin/tabs/general_settings.php
+msgid "Max log rows"
+msgstr ""
+
+#: admin/tabs/general_settings.php
+msgid "Maximum number of email log rows to keep in the database. Older sent/failed emails will be automatically deleted when this limit is exceeded."
+msgstr ""
+
+#: admin/tabs/general_settings.php
+msgid "Max log rows must be at least 100."
+msgstr ""

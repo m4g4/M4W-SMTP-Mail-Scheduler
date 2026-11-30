@@ -10,6 +10,7 @@
 - **Profile Snapshots**: Stores a snapshot of SMTP settings for each email to prevent issues from profile changes or deletions.
 - **Priority and Scheduling**: Assign priorities to emails and schedule them for specific times.
 - **Admin Log Interface**: View queued, sent, failed, paused, and cancelled emails with details like recipient, subject, profile, and status.
+- **Cron Tab**: Explains WordPress cron and system cron, shows the current mode, and centralizes queueing/rate settings.
 - **Retry Mechanism**: Automatically retries failed emails up to a configurable limit.
 - **Clean Logging**: Limits the number of stored email logs to prevent database bloat.
 - **Scheduler Toggle**: Enable or disable the email scheduler. When disabled, emails are sent immediately.
@@ -46,7 +47,11 @@
    - Go to the plugin’s log page in the WordPress admin to view queued, processing, sent, failed, paused, filtered, or cancelled emails.
    - Use actions to retry failed emails, remove emails, or prioritize queued emails.
 
-3. **Manage SMTP Profiles**:
+3. **Configure Cron**:
+   - Open the Cron tab to compare WordPress cron with system cron and see which mode is active.
+   - If `DISABLE_WP_CRON` is enabled, configure an external cron job that calls `wp-cron.php` every minute.
+
+4. **Manage SMTP Profiles**:
    - Add, edit, or delete SMTP profiles in the plugin settings.
    - Each queued email stores a snapshot of the profile settings to ensure consistent sending even if profiles change.
 

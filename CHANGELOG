@@ -4,6 +4,7 @@
 - Added a versioned PHP API for integrations: group queue stats, has rows, pause, resume, cancel, and delete pending emails by `X-M4WML-Group-ID` header.
 - Queue scheduler state is refreshed automatically after group queue operations.
 - M4W Mailizee can now use the API instead of reading the queue table directly.
+- Added a Cron tab explaining WordPress cron and system cron, showing the current mode and next check, and moving queueing/rate controls into that tab.
 
 ## [2.0.0] - 2026-11-22
 

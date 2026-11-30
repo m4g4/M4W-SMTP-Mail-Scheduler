@@ -27,31 +27,27 @@ if ( ! class_exists( __NAMESPACE__ . '\\General_Settings', false ) ) {
                 Constants::SETTINGS_SECTION_BASIC
             );
 
-            add_settings_section(
-                Constants::SECTION_SCHEDULER,
-                __( 'Email Scheduler Settings', Constants::DOMAIN ),
-                [ $this, 'scheduler_section_text' ],
-                Constants::SETTINGS_SECTION_SCHEDULER
-            );
-
             $this->register_basic_settings();
-            $this->register_scheduler_settings();
         }
 
         public function render_tab() {
             ?>
-            <div class="wrap">
+            <div class="wrap m4w_admin">
                 <form method="post" action="options.php">
                     <?php
                     settings_fields(Constants::GENERAL_OPTION_GROUP);
 
                     $this->show_profiles();
-
-                    do_settings_sections(Constants::SETTINGS_SECTION_BASIC);
-                    do_settings_sections(Constants::SETTINGS_SECTION_SCHEDULER);
-                    
-                    submit_button();
                     ?>
+                    <div class="m4w_card m4w_card_big m4w_card_spaced">
+                        <div class="m4w_card_body">
+                            <?php
+                            do_settings_sections(Constants::SETTINGS_SECTION_BASIC);
+
+                            submit_button();
+                            ?>
+                        </div>
+                    </div>
                 </form>
             </div>
             <?php
@@ -80,23 +76,6 @@ if ( ! class_exists( __NAMESPACE__ . '\\General_Settings', false ) ) {
 
             register_setting(
                 Constants::GENERAL_OPTION_GROUP,
-                Constants::ENABLE_SCHEDULER,
-                [
-                    'type' => 'boolean',
-                    'sanitize_callback' => fn($value) => (bool) $value,
-                    'default' => true
-                ]
-            );
-            add_settings_field(
-                'enable_scheduler',
-                __('Enable email scheduler', Constants::DOMAIN),
-                [$this, 'enable_scheduler_callback'],
-                Constants::SETTINGS_SECTION_BASIC,
-                Constants::SECTION_BASIC
-            );
-
-            register_setting(
-                Constants::GENERAL_OPTION_GROUP,
                 Constants::CLEAN_SENT_EMAIL_CONTENT,
                 [
                     'type' => 'boolean',
@@ -111,36 +90,6 @@ if ( ! class_exists( __NAMESPACE__ . '\\General_Settings', false ) ) {
                 Constants::SETTINGS_SECTION_BASIC,
                 Constants::SECTION_BASIC
             );
-        }
-
-        private function register_scheduler_settings() {
-            register_setting(
-                Constants::GENERAL_OPTION_GROUP,
-                Constants::EMAILS_PER_UNIT,
-                [
-                    'type'              => 'integer',
-                    'sanitize_callback' => [ $this, 'sanitize_emails_per_unit' ],
-                    'default'           => 5,
-                ]
-            );
-
-            register_setting(
-                Constants::GENERAL_OPTION_GROUP,
-                Constants::EMAILS_UNIT,
-                [
-                    'type'              => 'string',
-                    'sanitize_callback' => [ $this, 'sanitize_emails_unit' ],
-                    'default'           => 'minute',
-                ]
-            );
-
-            add_settings_field(
-                'emails_per_unit',
-                __( 'Emails per unit', Constants::DOMAIN ),
-                [ $this, 'emails_per_unit_callback' ],
-                Constants::SETTINGS_SECTION_SCHEDULER,
-                Constants::SECTION_SCHEDULER
-            );
 
             register_setting(
                 Constants::GENERAL_OPTION_GROUP,
@@ -151,76 +100,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\General_Settings', false ) ) {
                     'default'           => 100000,
                 ]
             );
-
             add_settings_field(
                 'emails_log_max_rows',
-                __( 'Max log rows', Constants::DOMAIN ),
+                __('Max log rows', Constants::DOMAIN),
                 [ $this, 'emails_log_max_rows_callback' ],
-                Constants::SETTINGS_SECTION_SCHEDULER,
-                Constants::SECTION_SCHEDULER
+                Constants::SETTINGS_SECTION_BASIC,
+                Constants::SECTION_BASIC
             );
-        }
-
-        public function scheduler_section_text(): void {
-            echo '<p>' . esc_html__( 'Configure the email sending limits and scheduler settings below.', Constants::DOMAIN ) . '</p>';
-        }
-
-        /**
-         * Emails per unit + unit selector field.
-         */
-        public function emails_per_unit_callback(): void {
-            $value = (int) get_option( Constants::EMAILS_PER_UNIT, 5 );
-            $unit  = get_option( Constants::EMAILS_UNIT, 'minute' );
-            ?>
-            <input type="number" name="<?php echo esc_attr( Constants::EMAILS_PER_UNIT ); ?>" value="<?php echo esc_attr( $value ); ?>" min="1" />
-            <select name="<?php echo esc_attr( Constants::EMAILS_UNIT ); ?>">
-                <?php
-                foreach (Constants::UNITS as $unit_key ) {
-                    $label = Constants::get_unit_text($unit_key);
-                    printf(
-                        '<option value="%s" %s>%s</option>',
-                        esc_attr( $unit_key ),
-                        selected( $unit, $unit_key, false ),
-                        esc_html( $label )
-                    );
-                }
-                ?>
-            </select>
-            <p class="description"><?php esc_html_e( 'Maximum number of emails that can be sent per time unit.', Constants::DOMAIN ); ?></p>
-            <?php
-        }
-
-        /**
-         * Sanitize emails per unit.
-         */
-        public function sanitize_emails_per_unit( $value ): int {
-            $value = absint( $value );
-            if ( $value < 1 ) {
-                add_settings_error(
-                    Constants::EMAILS_PER_UNIT,
-                    'invalid_emails_per_unit',
-                    __( 'Emails per unit must be a positive number.', Constants::DOMAIN ),
-                    'error'
-                );
-                return (int) get_option( Constants::EMAILS_PER_UNIT, 5 );
-            }
-            return $value;
-        }
-
-        /**
-         * Sanitize time unit.
-         */
-        public function sanitize_emails_unit( $value ): string {
-            if ( ! in_array( $value, Constants::UNITS, true ) ) {
-                add_settings_error(
-                    Constants::EMAILS_UNIT,
-                    'invalid_emails_unit',
-                    __( 'Invalid time unit selected.', Constants::DOMAIN ),
-                    'error'
-                );
-                return get_option( Constants::EMAILS_UNIT, 'minute' );
-            }
-            return $value;
         }
 
         /**
@@ -258,17 +144,6 @@ if ( ! class_exists( __NAMESPACE__ . '\\General_Settings', false ) ) {
                 <input type="checkbox" name="<?php echo esc_attr(Constants::DISABLE); ?>"
                        value="1" <?php checked($value, true); ?> />
                 <?php _e('When enabled, the plugin will stop processing emails sent through wp_mail().', Constants::DOMAIN); ?>
-            </label>
-            <?php
-        }
-
-        public function enable_scheduler_callback() {
-            $value = get_option(Constants::ENABLE_SCHEDULER, true);
-            ?>
-            <label>
-                <input type="checkbox" name="<?php echo esc_attr(Constants::ENABLE_SCHEDULER); ?>"
-                       value="1" <?php checked($value, true); ?> />
-                <?php _e('When enabled, emails will be queued and sent according to the scheduler settings. When disabled, emails will be sent immediately.', Constants::DOMAIN); ?>
             </label>
             <?php
         }

@@ -58,6 +58,9 @@ final class Constants {
     public const SECTION_SCHEDULER = 'scheduler';
     public const SETTINGS_SECTION_SCHEDULER = 'ssmptms_settings_' . self::SECTION_SCHEDULER;
 
+    public const SECTION_CRON = 'cron';
+    public const SETTINGS_SECTION_CRON = 'ssmptms_settings_' . self::SECTION_CRON;
+
     // Option groups
     public const GENERAL_OPTION_GROUP = 'ssmptms_option_group';
 

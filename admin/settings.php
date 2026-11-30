@@ -21,7 +21,8 @@ if (!class_exists(__NAMESPACE__ . '\\Settings', false)) {
         }
 
         public function enqueue_assets() {
-            $shared_ui = $this->shared_ui_style();
+            $shared_ui         = $this->shared_ui_style();
+            $admin_css_version = filemtime(dirname(__FILE__) . '/css/admin.css') ?: Constants::PLUGIN_VERSION;
 
             wp_enqueue_style(
                 'm4w-design-system',
@@ -34,7 +35,7 @@ if (!class_exists(__NAMESPACE__ . '\\Settings', false)) {
                 'ssmptms-admin-css',
                 plugins_url('css/admin.css', __FILE__),
                 array('m4w-design-system'),
-                Constants::PLUGIN_VERSION
+                $admin_css_version
             );
 
             wp_enqueue_script(
@@ -164,6 +165,10 @@ if (!class_exists(__NAMESPACE__ . '\\Settings', false)) {
                        class="nav-tab <?php echo $active_tab === 'general' ? 'nav-tab-active' : ''; ?>">
                         <?php echo __('General Settings', Constants::DOMAIN); ?>
                     </a>
+                    <a href="?page=<?php echo esc_attr(Constants::SETTINGS_PAGE); ?>&tab=cron"
+                       class="nav-tab <?php echo $active_tab === 'cron' ? 'nav-tab-active' : ''; ?>">
+                        <?php echo __('Cron', Constants::DOMAIN); ?>
+                    </a>
                     <a href="?page=<?php echo esc_attr(Constants::SETTINGS_PAGE); ?>&tab=filters"
                        class="nav-tab <?php echo $active_tab === 'filters' ? 'nav-tab-active' : ''; ?>">
                         <?php echo __('Filters', Constants::DOMAIN); ?>
@@ -185,6 +190,8 @@ if (!class_exists(__NAMESPACE__ . '\\Settings', false)) {
                 <?php
                 if ($active_tab === 'general') {
                     $this->render_general_settings_tab();
+                } elseif ($active_tab === 'cron') {
+                    Cron_Settings::get_instance()->render_tab();
                 } elseif ($active_tab === 'filters') {
                     Filters_Settings::get_instance()->render_tab();
                 } elseif ($active_tab === 'log') {
@@ -205,6 +212,7 @@ if (!class_exists(__NAMESPACE__ . '\\Settings', false)) {
 
         public function register_settings() {
             General_Settings::get_instance()->register_settings();
+            Cron_Settings::get_instance()->register_settings();
         }
 
         public function edit_profiles() {
