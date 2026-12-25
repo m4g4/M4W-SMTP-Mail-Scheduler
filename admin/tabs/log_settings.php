@@ -86,7 +86,8 @@ if (!class_exists(__NAMESPACE__ . '\\Log_Settings', false)) {
                 wp_die(__('Security check failed.', Constants::DOMAIN));
             }
 
-            if (!isset($_GET['_wpnonce']) || !wp_verify_nonce($_GET['_wpnonce'], 'bulk-' . __('Emails', Constants::DOMAIN))) {
+            $nonce_action = 'bulk-' . sanitize_key(__('Emails', Constants::DOMAIN));
+            if (!isset($_GET['_wpnonce']) || !wp_verify_nonce($_GET['_wpnonce'], $nonce_action)) {
                 wp_die(__('Security check failed.', Constants::DOMAIN));
             }
 
