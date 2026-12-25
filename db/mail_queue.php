@@ -412,19 +412,43 @@ if (!class_exists(__NAMESPACE__ . '\\Email_Queue', false)) {
         public function retry_sending_email($email_id) {
             global $wpdb;
 
-            $wpdb->update(
+            $updated = $wpdb->update(
                 $this->table_name,
                 ['status' => 'queued', 'retries' => 0],
-                ['email_id' => $email_id],
+                ['email_id' => $email_id, 'status' => 'failed'],
                 ['%s', '%d'],
-                ['%d']
+                ['%d', '%s']
             );
+
+            if ($updated !== false && $updated > 0) {
+                $this->schedule_after_retry($updated);
+            }
         }
 
         public function retry_sending_emails($email_ids) {
             global $wpdb;
 
-            $wpdb->query("UPDATE $this->table_name SET status = 'queued', retries = 0 WHERE email_id IN (" . implode(',', $email_ids) . ")");
+            $email_ids = array_filter(array_map('absint', (array) $email_ids));
+            if (empty($email_ids)) {
+                return;
+            }
+
+            $placeholders = implode(',', array_fill(0, count($email_ids), '%d'));
+            $updated = $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE $this->table_name SET status = 'queued', retries = 0 WHERE status = 'failed' AND email_id IN ($placeholders)",
+                    $email_ids
+                )
+            );
+
+            if ($updated !== false && $updated > 0) {
+                $this->schedule_after_retry($updated);
+            }
+        }
+
+        private function schedule_after_retry(int $count): void {
+            update_option(Constants::CURRENT_QUEUE_COUNT, (int) get_option(Constants::CURRENT_QUEUE_COUNT, 0) + $count);
+            schedule_cron_event();
         }
 
         public function delete_email($email_id) {

@@ -1,3 +1,10 @@
+## [2.1.1] - 2026-12-25
+
+- Fixed bulk Retry in the Email Log not working when using the top bulk-action dropdown; both top and bottom dropdowns are now handled.
+- Retrying failed emails now reschedules the WordPress cron event and updates the queue count, so emails are sent even if the scheduler had previously unscheduled itself.
+- Bulk Retry and Put to Front now affect only failed and queued rows respectively; bulk actions also verify the admin capability and nonce.
+- Hardened retry database updates with prepared queries and a `failed` status guard.
+
 ## [2.1.0] - 2026-11-30
 
 - Added native `paused` and `cancelled` queue statuses with database migration and admin log filtering.

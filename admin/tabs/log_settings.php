@@ -73,10 +73,25 @@ if (!class_exists(__NAMESPACE__ . '\\Log_Settings', false)) {
                 return;
             }
 
-            $ids    = array_map('absint', $_GET['email_ids']);
-            $action = sanitize_text_field($_GET['action2'] ?? '');
+            $action = sanitize_text_field($_GET['action'] ?? '');
+            if ($action === '' || $action === '-1') {
+                $action = sanitize_text_field($_GET['action2'] ?? '');
+            }
 
-            if (!$action) {
+            if ($action === '' || $action === '-1') {
+                return;
+            }
+
+            if (!current_user_can('manage_options')) {
+                wp_die(__('Security check failed.', Constants::DOMAIN));
+            }
+
+            if (!isset($_GET['_wpnonce']) || !wp_verify_nonce($_GET['_wpnonce'], 'bulk-' . __('Emails', Constants::DOMAIN))) {
+                wp_die(__('Security check failed.', Constants::DOMAIN));
+            }
+
+            $ids = array_filter(array_map('absint', $_GET['email_ids']));
+            if (empty($ids)) {
                 return;
             }
 
@@ -93,7 +108,7 @@ if (!class_exists(__NAMESPACE__ . '\\Log_Settings', false)) {
                         'email_id'
                     );
                     if ($failed_ids) {
-                        Email_Queue::get_instance()->retry_sending_emails($ids);
+                        Email_Queue::get_instance()->retry_sending_emails($failed_ids);
                     }
                     break;
 
@@ -107,7 +122,7 @@ if (!class_exists(__NAMESPACE__ . '\\Log_Settings', false)) {
                         'email_id'
                     );
                     if ($queued_ids) {
-                        Email_Queue::get_instance()->prioritize_emails($ids);
+                        Email_Queue::get_instance()->prioritize_emails($queued_ids);
                     }
                     break;
             }
